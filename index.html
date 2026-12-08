@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tarik Tak — Vidéos, Caméra & Commentaires</title>
+  <link rel="stylesheet" href="../dossier-css/style.css" />
+</head>
+<body>
+
+  <!-- ÉCRAN DE CONNEXION -->
+  <div id="auth-screen" class="auth-box">
+    <h1>Tarik Tak 🎬</h1>
+    <p>Partagez vos moments en direct depuis votre caméra.</p>
+    <input type="text" id="login-name" placeholder="Votre pseudo (ex: Tarik)" />
+    <button id="login-btn" class="btn-primary">Entrer dans l'application</button>
+  </div>
+
+  <!-- APPLICATION PRINCIPALE -->
+  <div id="app" class="hidden">
+    <!-- Barre du haut -->
+    <header class="topbar">
+      <span class="logo">Tarik Tak</span>
+      <div class="ftabs">
+        <button class="on" data-ftab="foryou">Pour toi</button>
+        <button data-ftab="following">Abonnements</button>
+      </div>
+      <button id="btn-cloud-settings" class="cloud-pill" title="Synchronisation en ligne (Supabase)">☁️ Local</button>
+    </header>
+
+    <!-- VUE 1 : FIL D'ACTUALITÉ -->
+    <main id="view-home" class="view active">
+      <div id="feed"></div>
+    </main>
+
+    <!-- VUE 2 : CAMÉRA EN DIRECT (PC & TÉLÉPHONE) -->
+    <main id="view-camera" class="view">
+      <div class="cam-container">
+        <video id="cam-raw" autoplay playsinline muted class="hidden"></video>
+        <canvas id="cam-canvas"></canvas>
+        <video id="cam-playback" playsinline controls class="hidden"></video>
+
+        <div id="rec-badge" class="rec-badge hidden">● REC <span id="rec-timer">00:00</span></div>
+
+        <div class="cam-top-controls">
+          <button id="btn-flip" class="icon-btn" title="Changer de caméra">🔄 Caméra</button>
+          <select id="cam-select" class="cam-select hidden"></select>
+        </div>
+
+        <!-- Filtres vidéo en direct -->
+        <div id="filter-bar" class="filter-bar">
+          <button class="filter-btn on" data-filter="none">Normal</button>
+          <button class="filter-btn" data-filter="grayscale(100%) contrast(1.2)">N&B</button>
+          <button class="filter-btn" data-filter="sepia(85%) contrast(1.1)">Sépia</button>
+          <button class="filter-btn" data-filter="saturate(1.8) contrast(1.15)">Éclat</button>
+          <button class="filter-btn" data-filter="hue-rotate(180deg) saturate(1.5)">Néon</button>
+        </div>
+
+        <div class="cam-bottom-controls">
+          <button id="btn-record" class="rec-btn" title="Démarrer / Arrêter l'enregistrement"></button>
+        </div>
+
+        <!-- Formulaire de publication -->
+        <div id="publish-panel" class="publish-panel hidden">
+          <input type="text" id="video-caption" placeholder="Ajoutez une description à votre vidéo..." />
+          <div class="publish-actions">
+            <button id="btn-retake" class="btn-secondary">Recommencer</button>
+            <button id="btn-publish" class="btn-primary">Publier</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VUE 3 : PROFIL UTILISATEUR -->
+    <main id="view-profile" class="view">
+      <div class="profile-header">
+        <div class="avatar" id="p-avatar">T</div>
+        <h2 id="p-name">@Utilisateur</h2>
+        <p id="p-bio">Créateur sur Tarik Tak ✨</p>
+        <div class="profile-actions">
+          <button id="edit-bio" class="btn-secondary">Modifier la bio</button>
+          <button id="out" class="btn-danger">Déconnexion</button>
+        </div>
+      </div>
+
+      <div class="ptabs">
+        <button class="on" data-ptab="mine">Mes vidéos</button>
+        <button data-ptab="liked">J'aime ♥</button>
+      </div>
+
+      <div id="pgrid" class="pgrid"></div>
+    </main>
+
+    <!-- TIROIR DES COMMENTAIRES -->
+    <div id="comments-drawer" class="drawer-backdrop hidden">
+      <div class="drawer-sheet">
+        <div class="drawer-header">
+          <span id="comments-title">Commentaires</span>
+          <button id="close-comments" class="close-drawer">✕</button>
+        </div>
+        <div id="comments-list" class="comments-list"></div>
+        <form id="comment-form" class="comment-form">
+          <input type="text" id="comment-input" placeholder="Ajouter un commentaire..." required />
+          <button type="submit" class="btn-send">Envoyer</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODALE CONFIGURATION CLOUD (SUPABASE) -->
+    <div id="cloud-modal" class="drawer-backdrop hidden">
+      <div class="drawer-sheet">
+        <div class="drawer-header">
+          <span>Partage en ligne (Supabase)</span>
+          <button id="close-cloud" class="close-drawer">✕</button>
+        </div>
+        <p class="modal-hint">Connectez un projet <strong>Supabase</strong> gratuit (bucket <code>videos</code> public + table <code>posts</code>) pour partager vos vidéos avec tout le monde en ligne.</p>
+        <input type="url" id="sb-url" class="modal-input" placeholder="URL Supabase (ex: https://xyz.supabase.co)" />
+        <input type="text" id="sb-key" class="modal-input" placeholder="Clé Anon Public Supabase" />
+        <div class="publish-actions">
+          <button id="btn-clear-cloud" class="btn-secondary">Mode Local</button>
+          <button id="btn-save-cloud" class="btn-primary">Activer le Cloud</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION DU BAS -->
+    <nav class="bottom-nav">
+      <button class="nav-btn on" data-view="home">🏠<span>Accueil</span></button>
+      <button class="nav-btn create-btn" data-view="camera">➕<span>Filmer</span></button>
+      <button class="nav-btn" data-view="profile">👤<span>Profil</span></button>
+    </nav>
+  </div>
+
+  <script src="../dossier-js/app.js"></script>
+</body>
+</html>
